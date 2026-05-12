@@ -53,3 +53,76 @@ private fun getBitLengthMap(root: Node?): Map<Int, Int> {
 	}
 	return bitLenMap
 }
+
+private data class HuffmanCode(val bits: Int, val len: Int)
+
+/* This generates huffman codes for bytes from lengths of said codes */
+private fun generateCodes(bitLenMap: Map<Int, Int>): Map<Int, HuffmanCode> {
+	val sortedBytes = bitLenMap.toList().sortedWith(compareBy({ it.second }, { it.first }))
+	val codes = mutableMapOf<Int, HuffmanCode>()
+	var curCode = 0
+	var lastLen = sortedBytes.firstOrNull()?.second ?: 0
+
+	for ((byte, len) in sortedBytes) {
+		curCode = curCode shl (len - lastLen)
+		codes[byte] = HuffmanCode(curCode, len)
+
+		curCode++
+		lastLen = len
+	}
+	return codes
+}
+
+private class BitWriter(private val output: OutputStream) {
+	private var bitBuffer = 0
+	private var bufferSize = 0
+
+	fun write(code: HuffmanCode) {
+		bitBuffer = (bitBuffer shl code.len) or code.bits
+		bufferSize += code.len
+
+		while (bufferSize >= 8) {
+			val byteToWrite = (bitBuffer shr (bufferSize - 8)) and 0xFF
+			output.write(byteToWrite)
+			bufferSize -= 8
+		}
+	}
+
+	fun flushBuffer() {
+		if (bufferSize > 0) {
+			val finalByte = (bitBuffer shl (8 - bufferSize)) and 0xFF
+			output.write(finalByte)
+			bitBuffer = 0
+			bufferSize = 0
+		}
+	}
+}
+
+/* COMPRESSION */
+
+public fun compress(input: ByteArray, output: OutputStream) {
+	val size = input.size
+	output.write((size shr 24) and 0xFF)
+	output.write((size shr 16) and 0xFF)
+	output.write((size shr 8) and 0xFF)
+	output.write(size and 0xFF)
+
+	val frequencyMap = input.map { it.toInt() and 0xFF }.groupingBy { it }.eachCount()
+	val root = makeHuffmanTree(frequencyMap)
+	val bitLengthMap = getBitLengthMap(root)
+
+	for (i in 0..255) {
+		val len = bitLengthMap[i] ?: 0
+		output.write(len)
+	}
+
+	val huffmanCodes = generateCodes(bitLengthMap)
+	val writer = BitWriter(output)
+	for (byte in input) {
+		val code = huffmanCodes[byte.toInt() and 0xFF]
+		if (code != null) {
+			writer.write(code)
+		}
+	}
+	writer.flushBuffer()
+}
