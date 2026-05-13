@@ -1,6 +1,7 @@
 package huffman
 
 import java.util.PriorityQueue
+import java.io.OutputStream
 
 /* COMPRESSION AUX FUNCS */
 
@@ -125,4 +126,53 @@ public fun compress(input: ByteArray, output: OutputStream) {
 		}
 	}
 	writer.flushBuffer()
+}
+
+/* COMPRESSION AUX FUNCS */
+
+private class MutableNode {
+	var byteValue: Int? = null
+	var left: MutableNode? = null
+	var right: MutableNode? = null
+}
+
+private fun rebuildTreeFromCodes(codes: Map<Int, HuffmanCode>): MutableNode {
+	val root = MutableNode()
+	for ((byte, code) in codes) {
+		var current = root
+		for (i in code.len - 1 downTo 0) {
+			val bit = (code.bits shr i) and 1
+
+			if (bit == 0) {
+				val next = current.left ?: MutableNode()
+				current.left = next
+				current = next
+			} else {
+				val next = current.right ?: MutableNode()
+				current.right = next
+				current = next
+			}
+		}
+		current.byteValue = byte
+	}
+	return root
+}
+
+private class BitReader(private val input: InputStream) {
+	private var bitBuffer = 0
+	private var bufferSize = 0
+
+	fun readBit(): Int {
+		if (bufferSize == 0) {
+			val nextByte = input.read()
+			if (nextByte == -1) {
+				throw java.io.EOFException("Unexpected end of input stream while reading bits")
+			}
+			bitBuffer = nextByte
+			bufferSize = 8
+		}
+		val bit = (bitBuffer shr (bufferSize - 1)) and 1
+		bufferSize--
+		return bit
+	}
 }
