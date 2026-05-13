@@ -2,6 +2,7 @@ package huffman
 
 import java.util.PriorityQueue
 import java.io.OutputStream
+import java.io.InputStream
 
 /* COMPRESSION AUX FUNCS */
 
@@ -176,3 +177,47 @@ private class BitReader(private val input: InputStream) {
 		return bit
 	}
 }
+
+/* DECOMPRESSION */
+
+public fun decompress(input: InputStream, output: OutputStream) {
+	var originalSize = 0
+	for (i in 1..4) {
+		val byte = input.read()
+		if (byte == -1) break
+			originalSize = (originalSize shl 8) or (byte and 0xFF)
+	}
+
+	val bitLengthMap = mutableMapOf<Int, Int>()
+	for (i in 0..255) {
+		val len = input.read()
+		if (len > 0) {
+			bitLengthMap[i] = len
+		}
+	}
+
+	val codes = generateCodes(bitLengthMap)
+	val root = rebuildTreeFromCodes(codes)
+	val reader = BitReader(input)
+	var bytesDecoded = 0
+
+	while (bytesDecoded < originalSize) {
+		var currentNode = root
+		while (currentNode.byteValue == null) {
+			val bit = reader.readBit()
+			currentNode = if (bit == 0) {
+				currentNode.left ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
+			} else  {
+				currentNode.right ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
+			}
+		}
+
+		val outByte = currentNode.byteValue ?: 0
+		output.write(outByte)
+		bytesDecoded++
+	}
+}
+
+/* EXCEPTIONS */
+
+public class CorruptedBitstreamException(message: String) : Exception(message)
