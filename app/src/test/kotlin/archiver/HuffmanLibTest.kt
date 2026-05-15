@@ -45,7 +45,7 @@ class HuffmanLibTest {
         val incompleteHeader = ByteArray(10) { 0 }
         val input = ByteArrayInputStream(incompleteHeader)
 
-        assertThrows<Exception> {
+        assertThrows<CorruptedBitstreamException> {
             decompress(input, ByteArrayOutputStream())
         }
     }
@@ -58,12 +58,12 @@ class HuffmanLibTest {
 
         // bit-length map where only 'A' exists
         val lengths = IntArray(256) { 0 }
-        lengths['A'.toInt()] = 1
+        lengths['A'.code] = 1
         lengths.forEach { out.write(it) }
 
         // write a '1' bit even though 'A' is code '0'
         // this forces the decoder to look for a 'right' child that doesn't exist
-        out.write(0b10000000.toInt())
+        out.write(0b10000000)
 
         val input = ByteArrayInputStream(out.toByteArray())
         assertThrows<CorruptedBitstreamException> {
@@ -77,11 +77,11 @@ class HuffmanLibTest {
         out.write(byteArrayOf(0, 0, 0, 10))
 
         val lengths = IntArray(256) { 0 }
-        lengths['A'.toInt()] = 1
+        lengths['A'.code] = 1
         lengths.forEach { out.write(it) }
 
         // only provide enough bits for 1 'A' instead of promised 10 bytes
-        out.write(0b00000000.toInt())
+        out.write(0b00000000)
 
         val input = ByteArrayInputStream(out.toByteArray())
         assertThrows<CorruptedBitstreamException> {

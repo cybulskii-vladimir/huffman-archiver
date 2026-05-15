@@ -183,17 +183,16 @@ private class BitReader(private val input: InputStream) {
 public fun decompress(input: InputStream, output: OutputStream) {
     var originalSize = 0
     for (i in 1..4) {
-        val byte = input.read()
-        if (byte == -1) break
-            originalSize = (originalSize shl 8) or (byte and 0xFF)
+        val b = input.read()
+        if (b == -1) throw CorruptedBitstreamException("Truncated header: missing size bytes")
+            originalSize = (originalSize shl 8) or (b and 0xFF)
     }
 
     val bitLengthMap = mutableMapOf<Int, Int>()
     for (i in 0..255) {
         val len = input.read()
-        if (len > 0) {
-            bitLengthMap[i] = len
-        }
+        if (len == -1) throw CorruptedBitstreamException("Truncated header: missing length table")
+            if (len > 0) bitLengthMap[i] = len
     }
 
     val codes = generateCodes(bitLengthMap)
