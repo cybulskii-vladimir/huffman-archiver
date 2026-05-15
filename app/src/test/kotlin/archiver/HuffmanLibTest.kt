@@ -41,15 +41,52 @@ class HuffmanLibTest {
     }
 
     @Test
-    fun `test decompress throws on corrupted data`() {
-        //this doesn't follow huffman structure
-        val garbage = ByteArray(300) { 0xFF.toByte() }
+    fun `test throws on truncated header`() {
+        val incompleteHeader = ByteArray(10) { 0 }
+        val input = ByteArrayInputStream(incompleteHeader)
 
-        val input = ByteArrayInputStream(garbage)
-        val output = ByteArrayOutputStream()
-
-        assertThrows<CorruptedBitstreamException> {
-            decompress(input, output)
+        assertThrows<Exception> {
+            decompress(input, ByteArrayOutputStream())
         }
     }
+
+    @Test
+    fun `test throws on invalid tree path`() {
+        // valid header for 1 byte of data
+        val out = ByteArrayOutputStream()
+        out.write(byteArrayOf(0, 0, 0, 1)) // Size 1
+
+        // bit-length map where only 'A' exists
+        val lengths = IntArray(256) { 0 }
+        lengths['A'.toInt()] = 1
+        lengths.forEach { out.write(it) }
+
+        // write a '1' bit even though 'A' is code '0'
+        // this forces the decoder to look for a 'right' child that doesn't exist
+        out.write(0b10000000.toInt())
+
+        val input = ByteArrayInputStream(out.toByteArray())
+        assertThrows<CorruptedBitstreamException> {
+            decompress(input, ByteArrayOutputStream())
+        }
+    }
+
+    @Test
+    fun `test throws on truncated bitstream data`() {
+        val out = ByteArrayOutputStream()
+        out.write(byteArrayOf(0, 0, 0, 10))
+
+        val lengths = IntArray(256) { 0 }
+        lengths['A'.toInt()] = 1
+        lengths.forEach { out.write(it) }
+
+        // only provide enough bits for 1 'A' instead of promised 10 bytes
+        out.write(0b00000000.toInt())
+
+        val input = ByteArrayInputStream(out.toByteArray())
+        assertThrows<CorruptedBitstreamException> {
+            decompress(input, ByteArrayOutputStream())
+        }
+    }
+
 }

@@ -204,10 +204,15 @@ public fun decompress(input: InputStream, output: OutputStream) {
     while (bytesDecoded < originalSize) {
         var currentNode = root
         while (currentNode.byteValue == null) {
-            val bit = reader.readBit()
+            val bit = try {
+                reader.readBit()
+            } catch (e: java.io.EOFException) {
+                throw CorruptedBitstreamException("Truncated bitstream: reached EOF before finding leaf")
+            }
+
             currentNode = if (bit == 0) {
                 currentNode.left ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
-            } else  {
+            } else {
                 currentNode.right ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
             }
         }
