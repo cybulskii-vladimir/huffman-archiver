@@ -194,7 +194,7 @@ Project Link: [https://github.com/cybulskii-vladimir/huffman-archiver](https://g
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[ci-shield]: https://img.shields.io/github/actions/workflow/status/cybulskii-vladimir/huffman-archiver/gradle.yml
+[ci-shield]: https://img.shields.io/github/actions/workflow/status/cybulskii-vladimir/huffman-archiver/gradle.yml?style=for-the-badge
 [ci-url]: https://github.com/cybulskii-vladimir/huffman-archiver/actions/workflows/gradle.yml
 [contributors-shield]: https://img.shields.io/github/contributors/cybulskii-vladimir/huffman-archiver.svg?style=for-the-badge
 [contributors-url]: https://github.com/cybulskii-vladimir/huffman-archiver/graphs/contributors
