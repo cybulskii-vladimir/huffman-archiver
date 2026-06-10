@@ -88,5 +88,4 @@ class HuffmanLibTest {
             decompress(input, ByteArrayOutputStream())
         }
     }
-
 }

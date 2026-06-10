@@ -26,5 +26,6 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
 
-    - name: Build and Run Tests
+    - name: Build, Lint, and Run Tests
       run: ./gradlew build
+

@@ -1,23 +1,23 @@
 package huffman
 
-import java.util.PriorityQueue
-import java.io.OutputStream
 import java.io.InputStream
+import java.io.OutputStream
+import java.util.PriorityQueue
 
-/* COMPRESSION AUX FUNCS */
+// COMPRESSION AUX FUNCS
 
 private data class Node(
     val byteValue: Int? = null,
     val frequency: Int,
     val left: Node? = null,
-    val right: Node? = null
+    val right: Node? = null,
 ) : Comparable<Node> {
     override fun compareTo(other: Node) = compareValuesBy(this, other) { it.frequency }
 }
 
 /* This makes a huffman tree graph with nodes from a byte frequency map
    using a PriorityQueue */
-private fun makeHuffmanTree(frequencyMap: Map<Int, Int>) : Node? {
+private fun makeHuffmanTree(frequencyMap: Map<Int, Int>): Node? {
     if (frequencyMap.isEmpty()) {
         return null
     }
@@ -35,7 +35,11 @@ private fun makeHuffmanTree(frequencyMap: Map<Int, Int>) : Node? {
     return queue.poll()
 }
 
-private fun findBitLength(node: Node, depth: Int, result: MutableMap<Int, Int>) {
+private fun findBitLength(
+    node: Node,
+    depth: Int,
+    result: MutableMap<Int, Int>,
+) {
     if (node.byteValue != null) {
         result[node.byteValue] = depth
     } else {
@@ -58,7 +62,7 @@ private fun getBitLengthMap(root: Node?): Map<Int, Int> {
 
 private data class HuffmanCode(val bits: Int, val len: Int)
 
-/* This generates huffman codes for bytes from lengths of said codes */
+// This generates huffman codes for bytes from lengths of said codes
 private fun generateCodes(bitLenMap: Map<Int, Int>): Map<Int, HuffmanCode> {
     val sortedBytes = bitLenMap.toList().sortedWith(compareBy({ it.second }, { it.first }))
     val codes = mutableMapOf<Int, HuffmanCode>()
@@ -100,9 +104,12 @@ private class BitWriter(private val output: OutputStream) {
     }
 }
 
-/* COMPRESSION */
+// COMPRESSION
 
-public fun compress(input: ByteArray, output: OutputStream) {
+public fun compress(
+    input: ByteArray,
+    output: OutputStream,
+) {
     val size = input.size
     output.write((size shr 24) and 0xFF)
     output.write((size shr 16) and 0xFF)
@@ -129,7 +136,7 @@ public fun compress(input: ByteArray, output: OutputStream) {
     writer.flushBuffer()
 }
 
-/* COMPRESSION AUX FUNCS */
+// COMPRESSION AUX FUNCS
 
 private class MutableNode {
     var byteValue: Int? = null
@@ -178,21 +185,24 @@ private class BitReader(private val input: InputStream) {
     }
 }
 
-/* DECOMPRESSION */
+// DECOMPRESSION
 
-public fun decompress(input: InputStream, output: OutputStream) {
+public fun decompress(
+    input: InputStream,
+    output: OutputStream,
+) {
     var originalSize = 0
     for (i in 1..4) {
         val b = input.read()
         if (b == -1) throw CorruptedBitstreamException("Truncated header: missing size bytes")
-            originalSize = (originalSize shl 8) or (b and 0xFF)
+        originalSize = (originalSize shl 8) or (b and 0xFF)
     }
 
     val bitLengthMap = mutableMapOf<Int, Int>()
     for (i in 0..255) {
         val len = input.read()
         if (len == -1) throw CorruptedBitstreamException("Truncated header: missing length table")
-            if (len > 0) bitLengthMap[i] = len
+        if (len > 0) bitLengthMap[i] = len
     }
 
     val codes = generateCodes(bitLengthMap)
@@ -203,17 +213,19 @@ public fun decompress(input: InputStream, output: OutputStream) {
     while (bytesDecoded < originalSize) {
         var currentNode = root
         while (currentNode.byteValue == null) {
-            val bit = try {
-                reader.readBit()
-            } catch (e: java.io.EOFException) {
-                throw CorruptedBitstreamException("Truncated bitstream: reached EOF before finding leaf")
-            }
+            val bit =
+                try {
+                    reader.readBit()
+                } catch (e: java.io.EOFException) {
+                    throw CorruptedBitstreamException("Truncated bitstream: reached EOF before finding leaf")
+                }
 
-            currentNode = if (bit == 0) {
-                currentNode.left ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
-            } else {
-                currentNode.right ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
-            }
+            currentNode =
+                if (bit == 0) {
+                    currentNode.left ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
+                } else {
+                    currentNode.right ?: throw CorruptedBitstreamException("Invalid bitstream: path not in tree")
+                }
         }
 
         val outByte = currentNode.byteValue ?: 0
@@ -222,6 +234,6 @@ public fun decompress(input: InputStream, output: OutputStream) {
     }
 }
 
-/* EXCEPTIONS */
+// EXCEPTIONS
 
 public class CorruptedBitstreamException(message: String) : Exception(message)
