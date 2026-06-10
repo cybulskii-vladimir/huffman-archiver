@@ -1,7 +1,9 @@
+import huffman.CorruptedBitstreamException
+import huffman.compress
+import huffman.decompress
 import java.io.File
-import huffman.*
 
-/* AUX FUNCS */
+// AUX FUNCS
 
 fun printHelp() {
     println("Huffman Archiver Syntax:")
@@ -10,7 +12,10 @@ fun printHelp() {
     println(" --help or -h      Shows this syntax message")
 }
 
-fun runArchive(inputPath: String, outputPath: String) {
+fun runArchive(
+    inputPath: String,
+    outputPath: String,
+) {
     val inputFile = File(inputPath)
     if (!inputFile.exists()) {
         throw NoInputFileException("Input file does not exist: $inputPath")
@@ -25,7 +30,10 @@ fun runArchive(inputPath: String, outputPath: String) {
     println("Archived $inputPath to $outputPath")
 }
 
-fun runUnarchive(inputPath: String, outputPath: String) {
+fun runUnarchive(
+    inputPath: String,
+    outputPath: String,
+) {
     val inputFile = File(inputPath)
     if (!inputFile.exists()) {
         throw NoInputFileException("Input file does not exist: $inputPath")
@@ -40,11 +48,11 @@ fun runUnarchive(inputPath: String, outputPath: String) {
     println("Unarchived $inputPath to $outputPath")
 }
 
-/* EXCEPTION */
+// EXCEPTION
 
 class NoInputFileException(message: String) : Exception(message)
 
-/* MAIN */
+// MAIN
 
 fun main(args: Array<String>) {
     if (args.isEmpty() || args[0] == "--help" || args[0] == "-h") {

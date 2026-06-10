@@ -14,4 +14,5 @@ repositories {
 
 dependencies {
     implementation(libs.kotlin.gradle.plugin)
+    implementation("org.jlleitschuh.gradle:ktlint-gradle:12.2.0")
 }
