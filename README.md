@@ -212,7 +212,7 @@ Project Link: [https://github.com/cybulskii-vladimir/huffman-archiver](https://g
 
 <!-- Shields.io badges. You can a comprehensive list with many more badges at: https://github.com/inttter/md-badges -->
 [Kotlin.org]: https://img.shields.io/badge/Kotlin-%237F52FF.svg?logo=kotlin&logoColor=white
-[Gradle.org]: https://shields.io/badges/gradle-plugin-portal-version
+[Gradle.org]: https://img.shields.io/badge/Gradle-02303A?style=for-the-badge&logo=Gradle&logoColor=white
 [JUnit.org]: https://img.shields.io/badge/JUnit5-C21325?logo=junit5&logoColor=fff
 [Next.js]: https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white
 [Next-url]: https://nextjs.org/
