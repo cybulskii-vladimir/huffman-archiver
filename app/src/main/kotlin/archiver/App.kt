@@ -1,5 +1,4 @@
 import huffman.CorruptedBitstreamException
-import huffman.NoInputFileException
 import huffman.compress
 import huffman.decompress
 import java.io.File
