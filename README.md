@@ -16,6 +16,7 @@
         <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
+    <li><a href="#technical-architecture--core-components">Technical Architecture & Core Components</a></li>
     <li>
       <a href="#getting-started">Getting Started</a>
       <ul>
@@ -27,7 +28,6 @@
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
 </details>
 
